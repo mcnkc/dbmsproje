@@ -4,7 +4,7 @@ Microsoft SQL Server üzerinde çalışan ilişkisel bir oyun mağazası veritab
 
 Katalog (oyunlar, geliştiriciler, yayıncılar, platformlar, türler, yaş sınıflandırmaları), ürün stok/fiyat, puanlar, müşteriler ve sipariş akışını modeller.
 
-**Ekip:** Mustafa Can Keçe · Efe Çörtoğlu · Kaan Aslan
+**Ekip:** [Mustafa Can Keçe](https://github.com/mcnkc) · [Efe Çörtoğlu](https://github.com/efecrtgl) · [Kaan Aslan](https://github.com/kaanaslan60outlook-bit)
 
 ## Gereksinimler
 
