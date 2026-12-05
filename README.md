@@ -1,66 +1,63 @@
-# Game Store DBMS
+# Oyun Mağazası DBMS
 
-A relational database project for a video game store, built with Microsoft SQL Server 2019+. It models a game catalog, developers and publishers, platforms, genres, PEGI/ESRB age ratings, product stock and pricing, review scores, customers, sales orders, and order lines.
+Microsoft SQL Server üzerinde çalışan ilişkisel bir oyun mağazası veritabanı projesi.
 
-## Requirements
+Katalog (oyunlar, geliştiriciler, yayıncılar, platformlar, türler, yaş sınıflandırmaları), ürün stok/fiyat, puanlar, müşteriler ve sipariş akışını modeller.
 
-- Microsoft SQL Server 2019 or newer
-- `sqlcmd` command line utility (or SQL Server Management Studio)
+**Ekip:** Mustafa Can Keçe · Efe Çörtoğlu · Kaan Aslan
 
-## Create and load the database
+## Gereksinimler
 
-With SQL Server running, create an empty database and load the schema and sample data:
+- Microsoft SQL Server 2019+
+- `sqlcmd` veya SQL Server Management Studio (SSMS)
+
+## Dosya yapısı
+
+| Dosya | Açıklama |
+|-------|----------|
+| `setup.sql` | Veritabanı ve 16 tablo şeması |
+| `mock.sql` | Örnek INSERT verileri |
+| `queries.sql` | Örnek SELECT sorguları |
+
+## Kurulum
+
+Sırayla çalıştırın:
 
 ```sh
-sqlcmd -S localhost -E -Q "CREATE DATABASE game_store;"
-sqlcmd -S localhost -d game_store -E -b -i sql/setup.sql
+sqlcmd -S localhost -E -i setup.sql
+sqlcmd -S localhost -E -i mock.sql
+sqlcmd -S localhost -E -i queries.sql
 ```
 
-For SQL Server authentication, replace `-E` with `-U username` and provide the password when prompted. Replace `localhost` with the SQL Server host as needed. Alternatively, create a database named `game_store` in SQL Server Management Studio, open `sql/setup.sql`, and execute it against that database.
+SQL Server Authentication kullanıyorsanız `-E` yerine `-U kullanici` yazın. SSMS ile açıp her dosyayı sırayla Execute etmeniz de yeterli.
 
-The script creates exactly 16 tables and inserts sample records, including a sample customer order. It is designed for a new, empty database; create a fresh database before rerunning the full setup script.
+> `setup.sql` boş/yeni bir ortam için tasarlanmıştır. Tekrar çalıştırmadan önce veritabanını silip yeniden oluşturun.
 
-## Tables
+## Tablolar
 
-1. `games`
-2. `developers`
-3. `publishers`
-4. `game_developers`
-5. `game_publishers`
-6. `platforms`
-7. `genres`
-8. `game_genres`
-9. `rating_systems`
-10. `age_ratings`
-11. `game_age_ratings`
-12. `products`
-13. `game_scores`
-14. `customers`
-15. `sales_orders`
-16. `order_items`
+1. `developers` — geliştiriciler  
+2. `publishers` — yayıncılar  
+3. `games` — oyunlar  
+4. `game_developers` — oyun–geliştirici ilişkisi  
+5. `game_publishers` — oyun–yayıncı ilişkisi  
+6. `platforms` — platformlar (PC, konsol, handheld…)  
+7. `genres` — türler  
+8. `game_genres` — oyun–tür ilişkisi  
+9. `rating_systems` — PEGI / ESRB sistemleri  
+10. `age_ratings` — yaş kodları  
+11. `game_age_ratings` — oyun–yaş ilişkisi  
+12. `products` — satılan ürünler (SKU, fiyat, stok)  
+13. `game_scores` — puanlar (ör. Metacritic)  
+14. `customers` — müşteriler  
+15. `sales_orders` — siparişler  
+16. `order_items` — sipariş kalemleri  
 
-Payment data is intentionally outside the model. Each order item stores its sale price so later catalog price changes do not rewrite order history.
+Ödeme bilgisi modele dahil değildir. Sipariş kalemindeki `unit_price`, katalog fiyatı değişse bile geçmiş siparişi korur.
 
-## Example queries
+## Örnek veri
 
-```sql
--- Products with game, platform, and current price
-SELECT g.title, p.name AS platform, pr.edition, pr.unit_price, pr.stock_quantity
-FROM products pr
-JOIN games g ON g.game_id = pr.game_id
-JOIN platforms p ON p.platform_id = pr.platform_id
-ORDER BY g.title;
+Mock veride Witcher 3, Elden Ring, Stardew Valley, Zelda BOTW ve Baldur's Gate 3 ile Ada Yılmaz’ın tamamlanmış bir siparişi bulunur. Detaylar için `mock.sql` ve `queries.sql` dosyalarına bakın.
 
--- Customer order totals
-SELECT so.sales_order_id, c.email, so.status,
-       SUM(oi.quantity * oi.unit_price) AS order_total
-FROM sales_orders so
-JOIN customers c ON c.customer_id = so.customer_id
-JOIN order_items oi ON oi.sales_order_id = so.sales_order_id
-GROUP BY so.sales_order_id, c.email, so.status
-ORDER BY so.sales_order_id;
-```
+## Lisans
 
-## Validation
-
-The repository has no pre-existing application or automated test suite. Run the setup script with SQL Server 2019+ using the commands above.
+Eğitim / ders projesi.
